@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phiếu Học Phí – Trung Tâm Ánh Sao</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     ██████ CONFIG – SỬA TRONG config.js ██████
+════════════════════════════════════════ -->
+<script src="config.js"></script>
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🎓</span>
+      <h1>Phiếu Học Phí</h1>
+      <p>Đăng nhập để tiếp tục</p>
+    </div>
+    <div class="login-error" id="login-err">⚠️ Mật khẩu không đúng</div>
+    <div class="login-field">
+      <label>Mật khẩu</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-pw" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+        <button class="pw-eye" onclick="toggleEye()" id="eye-btn">👁️</button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔓 Đăng nhập</button>
+    <p class="login-hint">Mật khẩu được cấu hình trong <code>config.js</code></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: APP (nav + pages)
+══════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- NAV -->
+  <nav class="main-nav">
+    <span class="nav-brand">🎓 Phiếu Học Phí</span>
+    <div class="nav-links">
+      <button onclick="showPage('create')" id="nav-create" class="active">
+        📄 <span>Tạo phiếu</span>
+      </button>
+      <button onclick="showPage('history')" id="nav-history">
+        📋 <span>Lịch sử</span>
+      </button>
+      <button onclick="showPage('settings')" id="nav-settings">
+        ⚙️ <span>Cài đặt</span>
+      </button>
+    </div>
+    <button class="nav-logout" onclick="doLogout()">🚪 Đăng xuất</button>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- ══ PAGE: CREATE ══ -->
+    <div id="page-create" class="create-layout">
+
+      <!-- LEFT: FORM -->
+      <div class="form-panel">
+        <h2>Tạo phiếu mới</h2>
+        <p class="sub">Điền thông tin – phiếu cập nhật ngay bên phải →</p>
+
+        <!-- Thông tin chung -->
+        <div class="sec-title">Thông tin chung</div>
+        <div class="g2">
+          <div class="field">
+            <label class="lbl">Tên trung tâm</label>
+            <input type="text" id="f-center" oninput="renderPhieu()">
+          </div>
+          <div class="field">
+            <label class="lbl">Tháng học</label>
+            <input type="month" id="f-month" oninput="renderPhieu()">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">Họ và tên học sinh</label>
+          <input type="text" id="f-student" placeholder="VD: Văn Chí Dũng" oninput="renderPhieu()">
+        </div>
+
+        <!-- Môn học -->
+        <div class="sec-title">Môn học & Học phí</div>
+        <div id="subj-wrap"></div>
+        <button class="btn-dash" onclick="addSubject()">＋ Thêm môn học</button>
+
+        <!-- Ngày đi học -->
+        <div class="sec-title">Ngày đi học</div>
+        <div class="date-row">
+          <input type="date" id="f-date">
+          <button class="btn-dash" onclick="addDate()">＋ Thêm</button>
+        </div>
+        <div class="dpills" id="dpills"></div>
+
+        <!-- Nhận xét -->
+        <div class="sec-title">Nhận xét</div>
+        <div class="preset-chips" id="preset-chips"></div>
+        <div class="field">
+          <label class="lbl">Nhận xét (tự do hoặc chọn gợi ý trên)</label>
+          <textarea id="f-nxet" oninput="renderPhieu()" placeholder="Nhập nhận xét tự do..."></textarea>
+        </div>
+
+        <!-- Thanh toán -->
+        <div class="sec-title">Thông tin thanh toán</div>
+        <div class="field">
+          <label class="lbl">Chọn tài khoản</label>
+          <select id="f-payment" onchange="onPaymentChange()"></select>
+        </div>
+
+        <!-- Tùy chỉnh QR nhanh -->
+        <div id="qr-custom-wrap">
+          <div class="qr-zone" id="qr-zone" onclick="document.getElementById('qr-file').click()">
+            <div class="zi">📷</div>
+            <div class="zt">Nhấn để upload ảnh QR<br><small>hoặc kéo thả ảnh vào đây (PNG/JPG)</small></div>
+          </div>
+          <input type="file" id="qr-file" accept="image/*" style="display:none" onchange="handleQr(event)">
+          <div id="qr-prev" style="display:none">
+            <div class="qr-prev-wrap">
+              <img id="qr-img-prev" src="" alt="QR">
+              <button class="qr-rm" onclick="removeQr()">✕</button>
+            </div>
+            <div style="font-size:.73rem;color:var(--teal);font-weight:700;margin-top:2px">✅ Đã tải ảnh QR</div>
+          </div>
+          <div class="g2" style="margin-top:9px">
+            <div class="field">
+              <label class="lbl">Ngân hàng</label>
+              <input type="text" id="f-bank" placeholder="VCB" oninput="renderPhieu()">
+            </div>
+            <div class="field">
+              <label class="lbl">Số tài khoản</label>
+              <input type="text" id="f-acc" placeholder="041100..." oninput="renderPhieu()">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Tên chủ tài khoản</label>
+            <input type="text" id="f-acc-name" placeholder="NGUYEN VAN A" oninput="renderPhieu()">
+          </div>
+        </div>
+
+        <!-- Website -->
+        <div class="sec-title">Khác</div>
+        <div class="field">
+          <label class="lbl">Website hiển thị</label>
+          <input type="text" id="f-site" oninput="renderPhieu()">
+        </div>
+
+        <div class="submit-wrap">
+          <button class="btn btn-p" onclick="saveInvoice()">💾 Lưu phiếu</button>
+          <button class="btn btn-o" onclick="downloadPng()">📥 Tải ảnh PNG</button>
+          <button class="btn btn-o" onclick="window.print()">🖨️ In</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: PREVIEW -->
+      <div class="preview-panel">
+        <div class="prev-label">Xem trước phiếu</div>
+        <div id="phieu-preview"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: HISTORY ══ -->
+    <div id="page-history" style="display:none">
+      <div class="page-content">
+        <div class="page-hdr">
+          <h2>📋 Lịch sử phiếu</h2>
+          <p>Tất cả phiếu học phí đã lưu</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+            <input type="text" id="hist-search" placeholder="🔍 Tìm theo tên học sinh..." style="flex:1;min-width:180px" oninput="renderHistory()">
+            <span id="hist-count" style="font-size:.8rem;color:var(--muted)"></span>
+            <button class="btn btn-d btn-sm" onclick="clearAllHistory()" style="white-space:nowrap">🗑️ Xóa tất cả</button>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>Học sinh</th><th>Tháng</th><th>Trung tâm</th>
+                <th>Tổng học phí</th><th>Ngày lưu</th><th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ══ -->
+    <div id="page-settings" style="display:none">
+      <div class="page-content">
+        <div class="page-hdr">
+          <h2>⚙️ Cài đặt</h2>
+          <p>Quản lý nhận xét mẫu, tài khoản thanh toán trong phiên làm việc này</p>
+        </div>
+
+        <!-- Note -->
+        <div style="background:#fffdf0;border:1.5px solid #f0e8a0;border-radius:10px;padding:12px 16px;font-size:.8rem;color:#6b5a1e;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start">
+          <span style="font-size:1.1rem">💡</span>
+          <span>Để lưu vĩnh viễn, hãy sửa trực tiếp trong file <strong>config.js</strong>.</span>
+        </div>
+
+        <div class="stabs">
+          <button class="stab on" onclick="switchStab(this,'stab-comments')">💬 Nhận xét mẫu</button>
+          <button class="stab" onclick="switchStab(this,'stab-payments')">💳 Thanh toán & QR</button>
+        </div>
+
+        <!-- STAB: COMMENTS -->
+        <div id="stab-comments">
+          <div class="card">
+            <div class="card-t">Thêm nhận xét mới</div>
+            <div class="g2" style="align-items:end">
+              <div class="field" style="grid-column:span 1">
+                <label class="lbl">Nội dung</label>
+                <textarea id="nc-text" rows="2" placeholder="Nhập nội dung nhận xét..."></textarea>
+              </div>
+              <div>
+                <div class="field">
+                  <label class="lbl">Danh mục</label>
+                  <select id="nc-cat">
+                    <option>Chung</option><option>Tích cực</option>
+                    <option>Cần cố gắng</option><option>Xuất sắc</option>
+                  </select>
+                </div>
+                <button class="btn btn-p" style="width:100%" onclick="addComment()">＋ Thêm</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-t">Danh sách nhận xét</div>
+            <table class="tbl">
+              <thead><tr><th>Nội dung</th><th>Danh mục</th><th>Hành động</th></tr></thead>
+              <tbody id="comments-tbl"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- STAB: PAYMENTS -->
+        <div id="stab-payments" style="display:none">
+          <div class="card">
+            <div class="card-t">Tài khoản thanh toán</div>
+            <button class="btn-dash" onclick="openPayModal()" style="margin-bottom:14px">＋ Thêm tài khoản</button>
+            <table class="tbl">
+              <thead><tr><th>Nhãn</th><th>Ngân hàng</th><th>Số TK</th><th>QR</th><th>Mặc định</th><th>Hành động</th></tr></thead>
+              <tbody id="payments-tbl"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /app-body -->
+</div><!-- /screen-app -->
+
+<!-- ══ MODAL: VIEW INVOICE ══ -->
+<div class="modal-bg" id="modal-view">
+  <div class="modal" style="max-width:380px;padding:0;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;color:var(--teal-d)">Chi tiết phiếu</span>
+      <button onclick="closeModal('modal-view')" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted)">✕</button>
+    </div>
+    <div id="modal-view-body" style="padding:18px"></div>
+    <div style="padding:13px 18px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end">
+      <button class="btn btn-o btn-sm" onclick="downloadFromModal()">📥 Tải PNG</button>
+      <button class="btn btn-d btn-sm" id="modal-del-btn">🗑️ Xóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PAYMENT ══ -->
+<div class="modal-bg" id="modal-pay">
+  <div class="modal">
+    <h3 id="pay-modal-title">➕ Thêm tài khoản thanh toán</h3>
+    <input type="hidden" id="pay-edit-idx">
+    <div class="field"><label class="lbl">Nhãn hiển thị *</label><input type="text" id="pm-label" placeholder="VD: VCB – Nguyễn Văn A"></div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Ngân hàng</label><input type="text" id="pm-bank" placeholder="VCB"></div>
+      <div class="field"><label class="lbl">Số tài khoản</label><input type="text" id="pm-acc" placeholder="041100..."></div>
+    </div>
+    <div class="field"><label class="lbl">Tên chủ tài khoản</label><input type="text" id="pm-name" placeholder="NGUYEN VAN A"></div>
+    <div class="field">
+      <label class="lbl">Ảnh mã QR</label>
+      <div class="qr-zone" id="pm-qr-zone" onclick="document.getElementById('pm-qr-file').click()">
+        <div class="zi">📷</div>
+        <div class="zt">Nhấn hoặc kéo thả ảnh QR<br><small>PNG / JPG</small></div>
+      </div>
+      <input type="file" id="pm-qr-file" accept="image/*" style="display:none" onchange="handlePmQr(event)">
+      <div id="pm-qr-prev" style="display:none;margin-top:8px">
+        <div class="qr-prev-wrap">
+          <img id="pm-qr-img" src="" alt="QR" style="width:100px;height:100px">
+          <button class="qr-rm" onclick="clearPmQr()">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:9px">
+      <input type="checkbox" id="pm-default" style="width:auto;height:16px;width:16px">
+      <label for="pm-default" style="font-size:.85rem;color:var(--text);margin:0">Đặt làm mặc định</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('modal-pay')">Hủy</button>
+      <button class="btn btn-p" onclick="savePayment()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: EDIT COMMENT ══ -->
+<div class="modal-bg" id="modal-cmt">
+  <div class="modal">
+    <h3>✏️ Sửa nhận xét</h3>
+    <input type="hidden" id="ec-idx">
+    <div class="field"><label class="lbl">Nội dung</label><textarea id="ec-text" rows="3"></textarea></div>
+    <div class="field"><label class="lbl">Danh mục</label>
+      <select id="ec-cat">
+        <option>Chung</option><option>Tích cực</option>
+        <option>Cần cố gắng</option><option>Xuất sắc</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('modal-cmt')">Hủy</button>
+      <button class="btn btn-p" onclick="saveEditComment()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print target -->
+<div id="print-target" style="display:none"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
