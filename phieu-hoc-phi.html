@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phiếu Học Phí – Trung Tâm Ánh Sao</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+/* ═══════════════════════════════════════════════════
+   CONFIG SECTION – EDIT BELOW IN JS (search CONFIG)
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  --teal:       #3ba39a;
+  --teal-l:     #e8f6f5;
+  --teal-d:     #2a7d76;
+  --gold:       #c9a84c;
+  --red:        #e05c5c;
+  --text:       #1e2d2c;
+  --muted:      #7a8794;
+  --border:     #d5e8e6;
+  --bg:         #f0f7f6;
+  --card:       #ffffff;
+  --nav-h:      58px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── SCREEN SYSTEM ── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ══════════════════════════════════════
+   LOGIN SCREEN
+══════════════════════════════════════ */
+#screen-login {
+  background: linear-gradient(135deg, #d4efed 0%, #e8f6f5 40%, #dff0f6 100%);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.login-card {
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 16px 56px rgba(42,125,118,.18), 0 2px 8px rgba(0,0,0,.06);
+  padding: 48px 44px 40px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.login-logo { text-align: center; margin-bottom: 36px; }
+.login-logo .icon { font-size: 3rem; display: block; margin-bottom: 10px; }
+.login-logo h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  color: var(--teal-d);
+  margin-bottom: 4px;
+}
+.login-logo p { font-size: .8rem; color: var(--muted); }
+
+.login-field { margin-bottom: 20px; }
+.login-field label {
+  display: block; font-size: .75rem; font-weight: 700;
+  color: var(--muted); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 7px;
+}
+.pw-wrap { position: relative; }
+.pw-wrap input {
+  width: 100%; padding: 13px 46px 13px 16px;
+  border: 1.5px solid var(--border); border-radius: 12px;
+  font-family: inherit; font-size: .95rem; outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+.pw-wrap input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(59,163,154,.14); }
+.pw-eye {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; font-size: 1.05rem;
+  color: var(--muted); padding: 0; line-height: 1;
+}
+
+.login-error {
+  background: #fef2f2; border: 1.5px solid #fcd5d5; color: var(--red);
+  border-radius: 10px; padding: 10px 14px; font-size: .82rem;
+  margin-bottom: 16px; display: none; align-items: center; gap: 8px;
+}
+.login-error.show { display: flex; }
+
+.login-btn {
+  width: 100%; padding: 14px;
+  background: linear-gradient(135deg, var(--teal) 0%, var(--teal-d) 100%);
+  color: #fff; border: none; border-radius: 12px;
+  font-family: inherit; font-size: .95rem; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 16px rgba(59,163,154,.35);
+  transition: transform .15s, box-shadow .15s;
+}
+.login-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(59,163,154,.4); }
+.login-hint { text-align: center; font-size: .72rem; color: #b8c8c6; margin-top: 16px; }
+
+/* ══════════════════════════════════════
+   NAV
+══════════════════════════════════════ */
+.main-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: linear-gradient(135deg, var(--teal-d) 0%, var(--teal) 100%);
+  height: var(--nav-h);
+  display: flex; align-items: center; gap: 0; padding: 0 28px;
+  box-shadow: 0 2px 14px rgba(0,0,0,.16);
+}
+.nav-brand {
+  font-family: 'Playfair Display', serif; font-size: 1.1rem; color: #fff;
+  text-decoration: none; margin-right: 28px; white-space: nowrap; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-links { display: flex; gap: 3px; }
+.nav-links button {
+  background: none; border: none; cursor: pointer;
+  color: rgba(255,255,255,.78); padding: 7px 15px;
+  border-radius: 8px; font-size: .84rem; font-weight: 600;
+  font-family: inherit; transition: background .2s, color .2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.nav-links button:hover { background: rgba(255,255,255,.15); color: #fff; }
+.nav-links button.active { background: rgba(255,255,255,.22); color: #fff; }
+.nav-logout {
+  margin-left: auto; background: none; border: 1px solid rgba(255,255,255,.35);
+  color: rgba(255,255,255,.8); padding: 6px 14px; border-radius: 7px;
+  font-size: .78rem; font-weight: 600; cursor: pointer; font-family: inherit;
+  transition: background .2s;
+}
+.nav-logout:hover { background: rgba(255,255,255,.15); }
+
+/* ══════════════════════════════════════
+   CONTENT AREAS
+══════════════════════════════════════ */
+.app-body { flex: 1; }
+
+/* ── CREATE PAGE ── */
+.create-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: calc(100vh - var(--nav-h));
+}
+
+.form-panel {
+  padding: 32px 40px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: #fff;
+}
+.form-panel h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem; color: var(--teal-d); margin-bottom: 4px;
+}
+.form-panel .sub { font-size: .8rem; color: var(--muted); margin-bottom: 28px; }
+
+.sec-title {
+  font-size: .68rem; font-weight: 800; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--teal); margin: 24px 0 11px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.field { margin-bottom: 13px; }
+label.lbl {
+  display: block; font-size: .75rem; font-weight: 700;
+  color: var(--muted); margin-bottom: 5px; letter-spacing: .04em;
+}
+input[type=text], input[type=number], input[type=month],
+input[type=date], select, textarea {
+  width: 100%; padding: 10px 13px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-family: inherit; font-size: .88rem; color: var(--text);
+  background: #fff; outline: none;
+  transition: border .2s, box-shadow .2s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--teal); box-shadow: 0 0 0 3px rgba(59,163,154,.12);
+}
+textarea { resize: vertical; min-height: 80px; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+
+/* subject block */
+.subj-block {
+  background: var(--teal-l); border-radius: 12px;
+  padding: 13px 14px; margin-bottom: 9px; position: relative;
+}
+.subj-block .rm {
+  position: absolute; top: 9px; right: 11px;
+  background: none; border: none; cursor: pointer;
+  color: var(--red); font-size: 1rem; line-height: 1;
+}
+
+/* date pills */
+.date-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.date-row input[type=date] { flex: 1; min-width: 130px; width: auto; }
+.dpills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.dpill {
+  background: #fff; border: 1.5px solid var(--teal); color: var(--teal-d);
+  font-size: .75rem; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; display: flex; align-items: center; gap: 4px;
+}
+.dpill span { cursor: pointer; color: var(--red); font-size: .9rem; }
+
+/* comment presets */
+.preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.chip {
+  background: var(--teal-l); border: 1.5px solid var(--border);
+  color: var(--teal-d); font-size: .73rem; padding: 5px 10px;
+  border-radius: 20px; cursor: pointer; font-family: inherit;
+  transition: background .18s, border-color .18s;
+}
+.chip:hover, .chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* qr upload */
+.qr-zone {
+  border: 2px dashed var(--teal); border-radius: 11px;
+  background: var(--teal-l); padding: 20px; text-align: center;
+  cursor: pointer; transition: background .2s; margin-bottom: 9px;
+}
+.qr-zone:hover, .qr-zone.drag { background: #d0eeec; }
+.qr-zone .zi { font-size: 1.7rem; margin-bottom: 5px; }
+.qr-zone .zt { font-size: .8rem; font-weight: 600; color: var(--teal-d); line-height: 1.5; }
+.qr-zone .zt small { font-weight: 400; color: var(--muted); font-size: .72rem; }
+.qr-prev-wrap { position: relative; display: inline-block; margin-bottom: 9px; }
+.qr-prev-wrap img {
+  width: 110px; height: 110px; object-fit: contain;
+  border-radius: 9px; border: 2px solid var(--border); display: block;
+}
+.qr-rm {
+  position: absolute; top: -7px; right: -7px;
+  width: 21px; height: 21px; border-radius: 50%;
+  background: var(--red); color: #fff; border: none;
+  font-size: .68rem; cursor: pointer; display: flex;
+  align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 9px;
+  font-family: inherit; font-size: .83rem; font-weight: 700;
+  cursor: pointer; border: none; transition: all .18s; text-decoration: none;
+}
+.btn-p { background: var(--teal); color: #fff; box-shadow: 0 3px 10px rgba(59,163,154,.3); }
+.btn-p:hover { background: var(--teal-d); }
+.btn-o { background: #fff; color: var(--teal); border: 1.5px solid var(--teal); }
+.btn-o:hover { background: var(--teal-l); }
+.btn-d { background: #fff; color: var(--red); border: 1.5px solid var(--red); }
+.btn-d:hover { background: #fef2f2; }
+.btn-dash {
+  background: none; border: 1.5px dashed var(--teal); color: var(--teal);
+  padding: 7px 14px; border-radius: 8px; font-size: .8rem; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: background .18s;
+}
+.btn-dash:hover { background: var(--teal-l); }
+.btn-sm { padding: 5px 12px; font-size: .76rem; }
+
+.submit-wrap {
+  margin-top: 26px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.submit-wrap .btn-p {
+  flex: 1; padding: 13px; font-size: .95rem;
+  box-shadow: 0 4px 14px rgba(59,163,154,.35); justify-content: center;
+}
+
+/* ── PREVIEW PANEL ── */
+.preview-panel {
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center;
+  padding: 32px 24px; overflow-y: auto;
+}
+.prev-label {
+  font-size: .68rem; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
+}
+
+/* ══════════════════════════════════════
+   PHIẾU (shared between preview & history)
+══════════════════════════════════════ */
+.phieu {
+  background: #fff; border-radius: 20px; overflow: hidden;
+  width: 340px; font-family: 'Be Vietnam Pro', sans-serif;
+  box-shadow: 0 8px 40px rgba(0,0,0,.12);
+}
+.ph-head {
+  background: linear-gradient(160deg, #3ba39a 0%, #2a7d76 100%);
+  padding: 20px 22px 18px; text-align: center; color: #fff;
+}
+.ph-center {
+  font-size: .6rem; font-weight: 700; letter-spacing: .18em;
+  text-transform: uppercase; opacity: .82; margin-bottom: 3px;
+}
+.ph-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 800; }
+.ph-month { font-size: .78rem; opacity: .88; margin-top: 2px; }
+
+.ph-body { padding: 16px 18px 18px; }
+.ph-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid #f0f4f3; font-size: .86rem;
+}
+.ph-row:last-child { border-bottom: none; }
+.ph-lbl { color: var(--muted); display: flex; align-items: center; gap: 5px; font-weight: 500; }
+.ph-val { font-weight: 700; }
+.ph-val.ac { color: var(--teal); }
+
+.ph-tong {
+  background: var(--teal-l); border-radius: 11px;
+  padding: 13px 16px; text-align: center; margin: 12px 0;
+}
+.ph-tong-l {
+  font-size: .6rem; font-weight: 800; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+}
+.ph-tong-v { font-size: 1.85rem; font-weight: 800; color: var(--teal); }
+
+.ph-ngay { margin-bottom: 11px; }
+.ph-ngay-t {
+  font-size: .6rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); text-align: center; margin-bottom: 7px; font-weight: 700;
+}
+.ph-ngay-pills { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.ph-pill {
+  background: var(--teal-l); border: 1.5px solid var(--teal); color: var(--teal-d);
+  font-size: .7rem; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+}
+.ph-nxet {
+  background: #fffdf0; border: 1.5px solid #f0e8a0; border-radius: 9px;
+  padding: 10px 12px; font-size: .8rem; line-height: 1.65; margin-bottom: 11px;
+}
+.ph-nxet-t {
+  font-size: .6rem; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--gold); font-weight: 700; text-align: center; margin-bottom: 5px;
+}
+.ph-qr {
+  border: 1.5px dashed var(--teal); border-radius: 11px;
+  padding: 12px 10px; text-align: center; margin: 3px 0 0;
+}
+.ph-qr-t {
+  font-size: .6rem; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 8px;
+}
+.ph-qr img { width: 130px; height: 130px; object-fit: contain; border-radius: 7px; display: block; margin: 0 auto 8px; }
+.ph-qr-bank { font-size: .78rem; font-weight: 700; color: var(--teal-d); letter-spacing: .05em; }
+.ph-qr-acc { font-size: .86rem; font-weight: 800; color: var(--red); margin: 2px 0; }
+.ph-qr-name { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+
+.ph-foot {
+  border-top: 1px dashed var(--border);
+  padding: 10px 18px 14px; text-align: center;
+  font-size: .7rem; color: var(--muted); font-style: italic;
+}
+
+/* ══════════════════════════════════════
+   HISTORY & SETTINGS PAGES
+══════════════════════════════════════ */
+.page-content { padding: 28px 32px; max-width: 1100px; margin: 0 auto; }
+.page-hdr { margin-bottom: 22px; }
+.page-hdr h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--teal-d); }
+.page-hdr p { font-size: .8rem; color: var(--muted); margin-top: 3px; }
+
+.card {
+  background: var(--card); border-radius: 14px;
+  padding: 22px 26px; box-shadow: 0 2px 14px rgba(0,0,0,.07);
+  margin-bottom: 18px;
+}
+.card-t {
+  font-size: .68rem; font-weight: 800; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--teal); margin-bottom: 15px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-t::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.tbl th {
+  text-align: left; padding: 9px 12px;
+  background: var(--teal-l); color: var(--teal-d);
+  font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 700;
+}
+.tbl th:first-child { border-radius: 8px 0 0 8px; }
+.tbl th:last-child { border-radius: 0 8px 8px 0; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: #f8fbfb; }
+
+.badge {
+  display: inline-block; padding: 3px 9px; border-radius: 20px;
+  font-size: .7rem; font-weight: 700;
+}
+.badge-t { background: var(--teal-l); color: var(--teal-d); }
+.badge-g { background: #fef9e7; color: var(--gold); }
+.badge-r { background: #fef2f2; color: var(--red); }
+
+/* ── SETTINGS tabs ── */
+.stabs { display: flex; gap: 6px; margin-bottom: 20px; }
+.stab {
+  padding: 8px 18px; border-radius: 9px; font-family: inherit;
+  font-size: .82rem; font-weight: 700; cursor: pointer; border: 1.5px solid var(--border);
+  background: #fff; color: var(--muted); transition: all .18s;
+}
+.stab.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+
+/* ── MODAL ── */
+.modal-bg {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.48); z-index: 500;
+  align-items: center; justify-content: center; padding: 20px;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 16px; padding: 26px 30px;
+  width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 12px 48px rgba(0,0,0,.2);
+}
+.modal h3 { font-size: 1.05rem; font-weight: 700; color: var(--teal-d); margin-bottom: 18px; }
+.modal-foot { display: flex; gap: 9px; justify-content: flex-end; margin-top: 18px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 26px; right: 26px;
+  background: var(--teal-d); color: #fff;
+  padding: 11px 20px; border-radius: 10px;
+  font-size: .84rem; font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0,0,0,.2);
+  transform: translateY(80px); opacity: 0;
+  transition: all .3s; z-index: 9999;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.err { background: var(--red); }
+
+/* RESPONSIVE */
+@media (max-width: 860px) {
+  .create-layout { grid-template-columns: 1fr; }
+  .preview-panel { padding: 24px 16px; }
+  .form-panel { padding: 24px 18px; }
+  .page-content { padding: 18px 14px; }
+  .nav-links button span { display: none; }
+}
+
+/* PRINT */
+@media print {
+  body * { visibility: hidden; }
+  #print-target, #print-target * { visibility: visible; }
+  #print-target { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     ██████ CONFIG – SỬA TẠI ĐÂY ██████
+════════════════════════════════════════ -->
+<script>
+const CONFIG = {
+
+  // ── MẬT KHẨU ──────────────────────────────
+  // Đổi chuỗi dưới đây thành mật khẩu bạn muốn
+  password: "AnhSao@2025",
+
+  // ── THÔNG TIN TRUNG TÂM ───────────────────
+  centerName: "Trung Tâm Ánh Sao",
+  website:    "phieuhocphi.com",
+
+  // ── THÔNG TIN STK / QR ────────────────────
+  // Thêm nhiều tài khoản nếu cần, cái đầu tiên là mặc định
+  payments: [
+    {
+      label:       "VCB – Nguyễn Văn A",
+      bankName:    "VCB",
+      accountNo:   "0411001058049",
+      accountName: "NGUYEN VAN A",
+      // Dán base64 ảnh QR vào đây (định dạng: "data:image/png;base64,...")
+      // Để trống "" nếu không dùng QR
+      qrImage:     ""
+    },
+    // Thêm tài khoản khác:
+    // {
+    //   label: "MB Bank",
+    //   bankName: "MB",
+    //   accountNo: "0987654321",
+    //   accountName: "NGUYEN VAN A",
+    //   qrImage: ""
+    // }
+  ],
+
+  // ── NHẬN XÉT MẪU ─────────────────────────
+  // Thêm/sửa/xóa các nhận xét mẫu tại đây
+  comments: [
+    { cat: "Tích cực",     text: "Có tiến bộ rõ rệt trong tháng qua, cần duy trì." },
+    { cat: "Tích cực",     text: "Thái độ học tập tích cực, chủ động trong lớp." },
+    { cat: "Tích cực",     text: "Năng lực tốt, cần phát huy thêm kỹ năng tư duy độc lập." },
+    { cat: "Cần cố gắng",  text: "Học sinh cần chú ý hơn đến bài tập về nhà." },
+    { cat: "Cần cố gắng",  text: "Cần ôn lại các dạng bài cơ bản trước khi tiến đến nâng cao." },
+    { cat: "Cần cố gắng",  text: "Cần rèn luyện thêm kỹ năng viết và diễn đạt." },
+    { cat: "Chung",        text: "Cần tập trung vào sự tiến bộ, phẩm chất, năng lực và kỹ năng, sử dụng giọng văn tích cực, khích lệ thay vì chỉ dựa vào điểm số." },
+    { cat: "Chung",        text: "Sử dụng giọng văn tích cực, khích lệ thay vì chỉ dựa vào điểm số." },
+    { cat: "Xuất sắc",     text: "Học sinh xuất sắc, duy trì phong độ và tiếp tục phát huy." },
+  ]
+
+};
+</script>
+<!-- ════════════════════════════════════════
+     HẾT CONFIG
+════════════════════════════════════════ -->
+
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: LOGIN
+══════════════════════════════════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🎓</span>
+      <h1>Phiếu Học Phí</h1>
+      <p>Đăng nhập để tiếp tục</p>
+    </div>
+    <div class="login-error" id="login-err">⚠️ Mật khẩu không đúng</div>
+    <div class="login-field">
+      <label>Mật khẩu</label>
+      <div class="pw-wrap">
+        <input type="password" id="login-pw" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+        <button class="pw-eye" onclick="toggleEye()" id="eye-btn">👁️</button>
+      </div>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔓 Đăng nhập</button>
+    <p class="login-hint">Mật khẩu được cấu hình trong source code</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCREEN: APP (nav + pages)
+══════════════════════════════════════ -->
+<div id="screen-app" class="screen">
+
+  <!-- NAV -->
+  <nav class="main-nav">
+    <span class="nav-brand">🎓 Phiếu Học Phí</span>
+    <div class="nav-links">
+      <button onclick="showPage('create')" id="nav-create" class="active">
+        📄 <span>Tạo phiếu</span>
+      </button>
+      <button onclick="showPage('history')" id="nav-history">
+        📋 <span>Lịch sử</span>
+      </button>
+      <button onclick="showPage('settings')" id="nav-settings">
+        ⚙️ <span>Cài đặt</span>
+      </button>
+    </div>
+    <button class="nav-logout" onclick="doLogout()">🚪 Đăng xuất</button>
+  </nav>
+
+  <div class="app-body">
+
+    <!-- ══ PAGE: CREATE ══ -->
+    <div id="page-create" class="create-layout">
+
+      <!-- LEFT: FORM -->
+      <div class="form-panel">
+        <h2>Tạo phiếu mới</h2>
+        <p class="sub">Điền thông tin – phiếu cập nhật ngay bên phải →</p>
+
+        <!-- Thông tin chung -->
+        <div class="sec-title">Thông tin chung</div>
+        <div class="g2">
+          <div class="field">
+            <label class="lbl">Tên trung tâm</label>
+            <input type="text" id="f-center" oninput="renderPhieu()">
+          </div>
+          <div class="field">
+            <label class="lbl">Tháng học</label>
+            <input type="month" id="f-month" oninput="renderPhieu()">
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">Họ và tên học sinh</label>
+          <input type="text" id="f-student" placeholder="VD: Văn Chí Dũng" oninput="renderPhieu()">
+        </div>
+
+        <!-- Môn học -->
+        <div class="sec-title">Môn học & Học phí</div>
+        <div id="subj-wrap"></div>
+        <button class="btn-dash" onclick="addSubject()">＋ Thêm môn học</button>
+
+        <!-- Ngày đi học -->
+        <div class="sec-title">Ngày đi học</div>
+        <div class="date-row">
+          <input type="date" id="f-date">
+          <button class="btn-dash" onclick="addDate()">＋ Thêm</button>
+        </div>
+        <div class="dpills" id="dpills"></div>
+
+        <!-- Nhận xét -->
+        <div class="sec-title">Nhận xét</div>
+        <div class="preset-chips" id="preset-chips"></div>
+        <div class="field">
+          <label class="lbl">Nhận xét (tự do hoặc chọn gợi ý trên)</label>
+          <textarea id="f-nxet" oninput="renderPhieu()" placeholder="Nhập nhận xét tự do..."></textarea>
+        </div>
+
+        <!-- Thanh toán -->
+        <div class="sec-title">Thông tin thanh toán</div>
+        <div class="field">
+          <label class="lbl">Chọn tài khoản</label>
+          <select id="f-payment" onchange="onPaymentChange()"></select>
+        </div>
+
+        <!-- Tùy chỉnh QR nhanh -->
+        <div id="qr-custom-wrap">
+          <div class="qr-zone" id="qr-zone" onclick="document.getElementById('qr-file').click()">
+            <div class="zi">📷</div>
+            <div class="zt">Nhấn để upload ảnh QR<br><small>hoặc kéo thả ảnh vào đây (PNG/JPG)</small></div>
+          </div>
+          <input type="file" id="qr-file" accept="image/*" style="display:none" onchange="handleQr(event)">
+          <div id="qr-prev" style="display:none">
+            <div class="qr-prev-wrap">
+              <img id="qr-img-prev" src="" alt="QR">
+              <button class="qr-rm" onclick="removeQr()">✕</button>
+            </div>
+            <div style="font-size:.73rem;color:var(--teal);font-weight:700;margin-top:2px">✅ Đã tải ảnh QR</div>
+          </div>
+          <div class="g2" style="margin-top:9px">
+            <div class="field">
+              <label class="lbl">Ngân hàng</label>
+              <input type="text" id="f-bank" placeholder="VCB" oninput="renderPhieu()">
+            </div>
+            <div class="field">
+              <label class="lbl">Số tài khoản</label>
+              <input type="text" id="f-acc" placeholder="041100..." oninput="renderPhieu()">
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">Tên chủ tài khoản</label>
+            <input type="text" id="f-acc-name" placeholder="NGUYEN VAN A" oninput="renderPhieu()">
+          </div>
+        </div>
+
+        <!-- Website -->
+        <div class="sec-title">Khác</div>
+        <div class="field">
+          <label class="lbl">Website hiển thị</label>
+          <input type="text" id="f-site" oninput="renderPhieu()">
+        </div>
+
+        <div class="submit-wrap">
+          <button class="btn btn-p" onclick="saveInvoice()">💾 Lưu phiếu</button>
+          <button class="btn btn-o" onclick="downloadPng()">📥 Tải ảnh PNG</button>
+          <button class="btn btn-o" onclick="window.print()">🖨️ In</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: PREVIEW -->
+      <div class="preview-panel">
+        <div class="prev-label">Xem trước phiếu</div>
+        <div id="phieu-preview"></div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: HISTORY ══ -->
+    <div id="page-history" style="display:none">
+      <div class="page-content">
+        <div class="page-hdr">
+          <h2>📋 Lịch sử phiếu</h2>
+          <p>Tất cả phiếu học phí đã lưu</p>
+        </div>
+        <div class="card">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+            <input type="text" id="hist-search" placeholder="🔍 Tìm theo tên học sinh..." style="flex:1;min-width:180px" oninput="renderHistory()">
+            <span id="hist-count" style="font-size:.8rem;color:var(--muted)"></span>
+            <button class="btn btn-d btn-sm" onclick="clearAllHistory()" style="white-space:nowrap">🗑️ Xóa tất cả</button>
+          </div>
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>Học sinh</th><th>Tháng</th><th>Trung tâm</th>
+                <th>Tổng học phí</th><th>Ngày lưu</th><th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="hist-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: SETTINGS ══ -->
+    <div id="page-settings" style="display:none">
+      <div class="page-content">
+        <div class="page-hdr">
+          <h2>⚙️ Cài đặt</h2>
+          <p>Quản lý nhận xét mẫu, tài khoản thanh toán trong phiên làm việc này</p>
+        </div>
+
+        <!-- Note -->
+        <div style="background:#fffdf0;border:1.5px solid #f0e8a0;border-radius:10px;padding:12px 16px;font-size:.8rem;color:#6b5a1e;margin-bottom:18px;display:flex;gap:9px;align-items:flex-start">
+          <span style="font-size:1.1rem">💡</span>
+          <span>Để lưu vĩnh viễn, hãy sửa trực tiếp trong phần <strong>CONFIG</strong> ở đầu source code file HTML.</span>
+        </div>
+
+        <div class="stabs">
+          <button class="stab on" onclick="switchStab(this,'stab-comments')">💬 Nhận xét mẫu</button>
+          <button class="stab" onclick="switchStab(this,'stab-payments')">💳 Thanh toán & QR</button>
+        </div>
+
+        <!-- STAB: COMMENTS -->
+        <div id="stab-comments">
+          <div class="card">
+            <div class="card-t">Thêm nhận xét mới</div>
+            <div class="g2" style="align-items:end">
+              <div class="field" style="grid-column:span 1">
+                <label class="lbl">Nội dung</label>
+                <textarea id="nc-text" rows="2" placeholder="Nhập nội dung nhận xét..."></textarea>
+              </div>
+              <div>
+                <div class="field">
+                  <label class="lbl">Danh mục</label>
+                  <select id="nc-cat">
+                    <option>Chung</option><option>Tích cực</option>
+                    <option>Cần cố gắng</option><option>Xuất sắc</option>
+                  </select>
+                </div>
+                <button class="btn btn-p" style="width:100%" onclick="addComment()">＋ Thêm</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-t">Danh sách nhận xét</div>
+            <table class="tbl">
+              <thead><tr><th>Nội dung</th><th>Danh mục</th><th>Hành động</th></tr></thead>
+              <tbody id="comments-tbl"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- STAB: PAYMENTS -->
+        <div id="stab-payments" style="display:none">
+          <div class="card">
+            <div class="card-t">Tài khoản thanh toán</div>
+            <button class="btn-dash" onclick="openPayModal()" style="margin-bottom:14px">＋ Thêm tài khoản</button>
+            <table class="tbl">
+              <thead><tr><th>Nhãn</th><th>Ngân hàng</th><th>Số TK</th><th>QR</th><th>Mặc định</th><th>Hành động</th></tr></thead>
+              <tbody id="payments-tbl"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /app-body -->
+</div><!-- /screen-app -->
+
+<!-- ══ MODAL: VIEW INVOICE ══ -->
+<div class="modal-bg" id="modal-view">
+  <div class="modal" style="max-width:380px;padding:0;overflow:hidden">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;color:var(--teal-d)">Chi tiết phiếu</span>
+      <button onclick="closeModal('modal-view')" style="background:none;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted)">✕</button>
+    </div>
+    <div id="modal-view-body" style="padding:18px"></div>
+    <div style="padding:13px 18px;border-top:1px solid var(--border);display:flex;gap:9px;justify-content:flex-end">
+      <button class="btn btn-o btn-sm" onclick="downloadFromModal()">📥 Tải PNG</button>
+      <button class="btn btn-d btn-sm" id="modal-del-btn">🗑️ Xóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: PAYMENT ══ -->
+<div class="modal-bg" id="modal-pay">
+  <div class="modal">
+    <h3 id="pay-modal-title">➕ Thêm tài khoản thanh toán</h3>
+    <input type="hidden" id="pay-edit-idx">
+    <div class="field"><label class="lbl">Nhãn hiển thị *</label><input type="text" id="pm-label" placeholder="VD: VCB – Nguyễn Văn A"></div>
+    <div class="g2">
+      <div class="field"><label class="lbl">Ngân hàng</label><input type="text" id="pm-bank" placeholder="VCB"></div>
+      <div class="field"><label class="lbl">Số tài khoản</label><input type="text" id="pm-acc" placeholder="041100..."></div>
+    </div>
+    <div class="field"><label class="lbl">Tên chủ tài khoản</label><input type="text" id="pm-name" placeholder="NGUYEN VAN A"></div>
+    <div class="field">
+      <label class="lbl">Ảnh mã QR</label>
+      <div class="qr-zone" id="pm-qr-zone" onclick="document.getElementById('pm-qr-file').click()">
+        <div class="zi">📷</div>
+        <div class="zt">Nhấn hoặc kéo thả ảnh QR<br><small>PNG / JPG</small></div>
+      </div>
+      <input type="file" id="pm-qr-file" accept="image/*" style="display:none" onchange="handlePmQr(event)">
+      <div id="pm-qr-prev" style="display:none;margin-top:8px">
+        <div class="qr-prev-wrap">
+          <img id="pm-qr-img" src="" alt="QR" style="width:100px;height:100px">
+          <button class="qr-rm" onclick="clearPmQr()">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:9px">
+      <input type="checkbox" id="pm-default" style="width:auto;height:16px;width:16px">
+      <label for="pm-default" style="font-size:.85rem;color:var(--text);margin:0">Đặt làm mặc định</label>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('modal-pay')">Hủy</button>
+      <button class="btn btn-p" onclick="savePayment()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL: EDIT COMMENT ══ -->
+<div class="modal-bg" id="modal-cmt">
+  <div class="modal">
+    <h3>✏️ Sửa nhận xét</h3>
+    <input type="hidden" id="ec-idx">
+    <div class="field"><label class="lbl">Nội dung</label><textarea id="ec-text" rows="3"></textarea></div>
+    <div class="field"><label class="lbl">Danh mục</label>
+      <select id="ec-cat">
+        <option>Chung</option><option>Tích cực</option>
+        <option>Cần cố gắng</option><option>Xuất sắc</option>
+      </select>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-o" onclick="closeModal('modal-cmt')">Hủy</button>
+      <button class="btn btn-p" onclick="saveEditComment()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print target -->
+<div id="print-target" style="display:none"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let subjects  = [{name:'Toán', price:100000, sessions:''}, {name:'Anh', price:300000, sessions:''}];
+let dates     = [];
+let qrData    = null;   // base64 of current QR in form
+let pmQrData  = null;   // QR in payment modal
+let invoices  = JSON.parse(localStorage.getItem('phieu_invoices') || '[]');
+let payments  = [];     // loaded from CONFIG + runtime additions
+let comments  = [];     // loaded from CONFIG + runtime additions
+let currentViewId = null;
+
+// ═══════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════
+window.onload = () => {
+  // Load CONFIG data into runtime state
+  payments = CONFIG.payments.map((p,i) => ({...p, id: 'cfg-'+i, isDefault: i===0}));
+  comments = CONFIG.comments.map((c,i) => ({...c, id: 'cfg-'+i}));
+
+  // Load any runtime additions from sessionStorage
+  const sp = sessionStorage.getItem('runtime_payments');
+  const sc = sessionStorage.getItem('runtime_comments');
+  if (sp) JSON.parse(sp).forEach(p => payments.push(p));
+  if (sc) JSON.parse(sc).forEach(c => comments.push(c));
+
+  // Set form defaults
+  const now = new Date();
+  document.getElementById('f-month').value =
+    now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('f-center').value = CONFIG.centerName;
+  document.getElementById('f-site').value   = CONFIG.website;
+
+  // Build payment selector
+  buildPaymentSelect();
+
+  // Init QR drag/drop
+  initDrop('qr-zone', d => { qrData = d; showQrPrev(d); renderPhieu(); });
+  initDrop('pm-qr-zone', d => { pmQrData = d; showPmQrPrev(d); });
+
+  // Check session
+  if (sessionStorage.getItem('logged_in') === '1') showApp();
+  else showLogin();
+};
+
+// ═══════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════
+function showLogin() {
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('screen-app').classList.remove('active');
+  setTimeout(() => document.getElementById('login-pw').focus(), 100);
+}
+function showApp() {
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  buildPresetChips();
+  renderSubjects();
+  renderPhieu();
+}
+function doLogin() {
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-err');
+  if (pw === CONFIG.password) {
+    sessionStorage.setItem('logged_in','1');
+    err.classList.remove('show');
+    showApp();
+  } else {
+    err.classList.add('show');
+    document.getElementById('login-pw').value = '';
+    document.getElementById('login-pw').focus();
+  }
+}
+function doLogout() {
+  sessionStorage.removeItem('logged_in');
+  document.getElementById('login-pw').value = '';
+  showLogin();
+}
+function toggleEye() {
+  const inp = document.getElementById('login-pw');
+  const btn = document.getElementById('eye-btn');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('screen-login').classList.contains('active')) doLogin();
+});
+
+// ═══════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════
+function showPage(name) {
+  ['create','history','settings'].forEach(p => {
+    document.getElementById('page-'+p).style.display = p===name ? (p==='create' ? 'grid' : 'block') : 'none';
+    document.getElementById('nav-'+p).classList.toggle('active', p===name);
+  });
+  if (name==='history') renderHistory();
+  if (name==='settings') { renderCommentsTable(); renderPaymentsTable(); }
+}
+
+// ═══════════════════════════════════════════════
+//  SUBJECTS
+// ═══════════════════════════════════════════════
+function renderSubjects() {
+  document.getElementById('subj-wrap').innerHTML = subjects.map((s,i) => `
+    <div class="subj-block">
+      <button class="rm" onclick="removeSubj(${i})">✕</button>
+      <div class="g2">
+        <div class="field">
+          <label class="lbl">Tên môn</label>
+          <input type="text" value="${esc(s.name)}" oninput="updSubj(${i},'name',this.value)" placeholder="VD: Toán">
+        </div>
+        <div class="field">
+          <label class="lbl">Học phí (₫)</label>
+          <input type="number" value="${s.price}" oninput="updSubj(${i},'price',this.value)" placeholder="100000">
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl">Số buổi (tùy chọn — VD: B1: 7 | B2: 5)</label>
+        <input type="text" value="${esc(s.sessions)}" oninput="updSubj(${i},'sessions',this.value)" placeholder="B1: 7 | B2: 5">
+      </div>
+    </div>`).join('');
+}
+function addSubject() { subjects.push({name:'',price:0,sessions:''}); renderSubjects(); renderPhieu(); }
+function removeSubj(i) { subjects.splice(i,1); renderSubjects(); renderPhieu(); }
+function updSubj(i,k,v) { subjects[i][k] = k==='price' ? parseInt(v)||0 : v; renderPhieu(); }
+
+// ═══════════════════════════════════════════════
+//  DATES
+// ═══════════════════════════════════════════════
+function addDate() {
+  const v = document.getElementById('f-date').value;
+  if (!v || dates.includes(v)) return;
+  dates.push(v); dates.sort(); renderDates(); renderPhieu();
+}
+function removeDate(d) { dates = dates.filter(x=>x!==d); renderDates(); renderPhieu(); }
+function renderDates() {
+  document.getElementById('dpills').innerHTML = dates.map(d => {
+    const [,mm,dd] = d.split('-');
+    return `<div class="dpill">${dd}/${mm}<span onclick="removeDate('${d}')">×</span></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  PRESET COMMENTS
+// ═══════════════════════════════════════════════
+function buildPresetChips() {
+  document.getElementById('preset-chips').innerHTML = comments.map((c,i) =>
+    `<button class="chip" id="chip-${i}" onclick="pickChip(${i})">${c.text.length>42 ? c.text.slice(0,40)+'…' : c.text}</button>`
+  ).join('');
+}
+function pickChip(i) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  document.getElementById('chip-'+i)?.classList.add('on');
+  document.getElementById('f-nxet').value = comments[i].text;
+  renderPhieu();
+}
+
+// ═══════════════════════════════════════════════
+//  PAYMENT SELECT
+// ═══════════════════════════════════════════════
+function buildPaymentSelect() {
+  const sel = document.getElementById('f-payment');
+  sel.innerHTML = '<option value="">— Không chọn —</option>';
+  payments.forEach((p,i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = p.label + (p.isDefault ? ' ⭐' : '');
+    sel.appendChild(opt);
+  });
+  // Select default
+  const defIdx = payments.findIndex(p => p.isDefault);
+  if (defIdx >= 0) { sel.value = defIdx; fillPaymentFields(defIdx); }
+}
+function onPaymentChange() {
+  const idx = document.getElementById('f-payment').value;
+  if (idx === '') { clearPaymentFields(); return; }
+  fillPaymentFields(parseInt(idx));
+}
+function fillPaymentFields(idx) {
+  const p = payments[idx];
+  if (!p) return;
+  document.getElementById('f-bank').value = p.bankName || '';
+  document.getElementById('f-acc').value  = p.accountNo || '';
+  document.getElementById('f-acc-name').value = p.accountName || '';
+  if (p.qrImage) { qrData = p.qrImage; showQrPrev(p.qrImage); }
+  else { removeQr(); }
+  renderPhieu();
+}
+function clearPaymentFields() {
+  document.getElementById('f-bank').value = '';
+  document.getElementById('f-acc').value  = '';
+  document.getElementById('f-acc-name').value = '';
+  removeQr(); renderPhieu();
+}
+
+// ═══════════════════════════════════════════════
+//  QR (form)
+// ═══════════════════════════════════════════════
+function handleQr(e) { loadFile(e.target.files[0], d => { qrData=d; showQrPrev(d); renderPhieu(); }); }
+function showQrPrev(src) {
+  document.getElementById('qr-img-prev').src = src;
+  document.getElementById('qr-prev').style.display = 'block';
+  document.getElementById('qr-zone').style.display = 'none';
+}
+function removeQr() {
+  qrData = null;
+  document.getElementById('qr-prev').style.display = 'none';
+  document.getElementById('qr-zone').style.display = 'block';
+  document.getElementById('qr-file').value = '';
+  renderPhieu();
+}
+// QR (payment modal)
+function handlePmQr(e) { loadFile(e.target.files[0], d => { pmQrData=d; showPmQrPrev(d); }); }
+function showPmQrPrev(src) {
+  document.getElementById('pm-qr-img').src = src;
+  document.getElementById('pm-qr-prev').style.display = 'block';
+  document.getElementById('pm-qr-zone').style.display = 'none';
+}
+function clearPmQr() {
+  pmQrData = null;
+  document.getElementById('pm-qr-prev').style.display = 'none';
+  document.getElementById('pm-qr-zone').style.display = 'block';
+  document.getElementById('pm-qr-file').value = '';
+}
+
+// Generic file reader
+function loadFile(file, cb) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const r = new FileReader();
+  r.onload = e => cb(e.target.result);
+  r.readAsDataURL(file);
+}
+
+// Drag & drop helper
+function initDrop(zoneId, cb) {
+  const z = document.getElementById(zoneId);
+  if (!z) return;
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('drag'); });
+  z.addEventListener('dragleave', () => z.classList.remove('drag'));
+  z.addEventListener('drop', e => {
+    e.preventDefault(); z.classList.remove('drag');
+    const f = e.dataTransfer.files[0];
+    if (f) loadFile(f, cb);
+  });
+}
+
+// ═══════════════════════════════════════════════
+//  RENDER PHIEU
+// ═══════════════════════════════════════════════
+function renderPhieu() {
+  const html = buildPhieuHtml({
+    center:   document.getElementById('f-center').value,
+    month:    document.getElementById('f-month').value,
+    student:  document.getElementById('f-student').value,
+    subjects, dates,
+    comment:  document.getElementById('f-nxet').value,
+    bank:     document.getElementById('f-bank').value,
+    acc:      document.getElementById('f-acc').value,
+    accName:  document.getElementById('f-acc-name').value,
+    qr:       qrData,
+    site:     document.getElementById('f-site').value,
+  });
+  document.getElementById('phieu-preview').innerHTML = html;
+}
+
+function buildPhieuHtml(d) {
+  const total = (d.subjects||[]).reduce((s,x)=>s+(parseInt(x.price)||0),0);
+
+  const subjRows = (d.subjects||[]).map(s => `
+    <div class="ph-row"><span class="ph-lbl">💎 ${esc(s.name||'—')}</span><span class="ph-val ac">${vnd(parseInt(s.price)||0)}</span></div>
+    ${s.sessions ? `<div class="ph-row" style="font-size:.8rem;opacity:.85">
+      <span class="ph-lbl">📝 Số buổi</span><span class="ph-val">${esc(s.sessions)}</span></div>` : ''}
+  `).join('');
+
+  const pillsHtml = (d.dates||[]).map(dt => {
+    const [,mm,dd] = dt.split('-');
+    return `<span class="ph-pill">${dd}/${mm}</span>`;
+  }).join('');
+
+  const qrBlock = (d.qr || d.bank || d.acc) ? `
+    <div class="ph-qr">
+      <div class="ph-qr-t">Mã thanh toán</div>
+      ${d.qr ? `<img src="${d.qr}" alt="QR">` : ''}
+      ${d.bank ? `<div class="ph-qr-bank">${esc(d.bank)}</div>` : ''}
+      ${d.acc  ? `<div class="ph-qr-acc">${esc(d.acc)}</div>` : ''}
+      ${d.accName ? `<div class="ph-qr-name">${esc(d.accName)}</div>` : ''}
+    </div>` : '';
+
+  return `<div class="phieu" id="the-phieu">
+    <div class="ph-head">
+      <div class="ph-center">${esc(d.center||CONFIG.centerName)}</div>
+      <div class="ph-title">PHIẾU HỌC PHÍ</div>
+      <div class="ph-month">${fmtMonth(d.month)}</div>
+    </div>
+    <div class="ph-body">
+      <div class="ph-row"><span class="ph-lbl">🧸 Học sinh</span><span class="ph-val">${esc(d.student||'—')}</span></div>
+      ${subjRows}
+      <div class="ph-tong">
+        <div class="ph-tong-l">Tổng học phí</div>
+        <div class="ph-tong-v">${total.toLocaleString('vi-VN')} <span style="font-size:1.1rem">₫</span></div>
+      </div>
+      ${pillsHtml ? `<div class="ph-ngay"><div class="ph-ngay-t">Ngày đi học</div><div class="ph-ngay-pills">${pillsHtml}</div></div>` : ''}
+      ${d.comment ? `<div class="ph-nxet"><div class="ph-nxet-t">— Nhận xét —</div>${esc(d.comment)}</div>` : ''}
+      ${qrBlock}
+    </div>
+    <div class="ph-foot">${esc(d.site||CONFIG.website)}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  SAVE / HISTORY
+// ═══════════════════════════════════════════════
+function saveInvoice() {
+  const student = document.getElementById('f-student').value.trim();
+  if (!student) { toast('Vui lòng nhập tên học sinh', true); return; }
+  const total = subjects.reduce((s,x)=>s+(parseInt(x.price)||0),0);
+  const inv = {
+    id: Date.now(),
+    center:  document.getElementById('f-center').value,
+    month:   document.getElementById('f-month').value,
+    student,
+    subjects: JSON.parse(JSON.stringify(subjects)),
+    dates:   [...dates],
+    comment: document.getElementById('f-nxet').value,
+    bank:    document.getElementById('f-bank').value,
+    acc:     document.getElementById('f-acc').value,
+    accName: document.getElementById('f-acc-name').value,
+    qr:      qrData,
+    site:    document.getElementById('f-site').value,
+    total,
+    savedAt: new Date().toISOString(),
+  };
+  invoices.unshift(inv);
+  localStorage.setItem('phieu_invoices', JSON.stringify(invoices));
+  toast('✅ Đã lưu phiếu của ' + student);
+}
+
+// ═══════════════════════════════════════════════
+//  HISTORY RENDER
+// ═══════════════════════════════════════════════
+function renderHistory() {
+  const q = document.getElementById('hist-search').value.toLowerCase();
+  const filtered = invoices.filter(i => i.student.toLowerCase().includes(q));
+  document.getElementById('hist-count').textContent = `${filtered.length} phiếu`;
+
+  if (!filtered.length) {
+    document.getElementById('hist-body').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">Chưa có phiếu nào</td></tr>';
+    return;
+  }
+  document.getElementById('hist-body').innerHTML = filtered.map((inv, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:.78rem">${i+1}</td>
+      <td><strong>${esc(inv.student)}</strong></td>
+      <td>${fmtMonth(inv.month)}</td>
+      <td style="font-size:.8rem;color:var(--muted)">${esc(inv.center||'')}</td>
+      <td style="font-weight:700;color:var(--teal)">${vnd(inv.total)}</td>
+      <td style="font-size:.78rem;color:var(--muted)">${fmtDate(inv.savedAt)}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-o btn-sm" onclick="viewInvoice(${inv.id})">👁️</button>
+        <button class="btn btn-d btn-sm" onclick="deleteInvoice(${inv.id})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+function viewInvoice(id) {
+  const inv = invoices.find(i => i.id === id);
+  if (!inv) return;
+  currentViewId = id;
+  document.getElementById('modal-view-body').innerHTML = buildPhieuHtml({
+    center:  inv.center, month: inv.month, student: inv.student,
+    subjects:inv.subjects, dates: inv.dates, comment: inv.comment,
+    bank:inv.bank, acc:inv.acc, accName:inv.accName, qr:inv.qr, site:inv.site
+  });
+  document.getElementById('modal-del-btn').onclick = () => { deleteInvoice(id); closeModal('modal-view'); };
+  openModal('modal-view');
+}
+
+function deleteInvoice(id) {
+  if (!confirm('Xóa phiếu này?')) return;
+  invoices = invoices.filter(i => i.id !== id);
+  localStorage.setItem('phieu_invoices', JSON.stringify(invoices));
+  toast('🗑️ Đã xóa phiếu');
+  renderHistory();
+}
+function clearAllHistory() {
+  if (!confirm('Xóa toàn bộ lịch sử phiếu?')) return;
+  invoices = [];
+  localStorage.setItem('phieu_invoices', '[]');
+  toast('🗑️ Đã xóa tất cả');
+  renderHistory();
+}
+
+// ═══════════════════════════════════════════════
+//  DOWNLOAD PNG
+// ═══════════════════════════════════════════════
+async function downloadPng() {
+  const el = document.getElementById('the-phieu');
+  if (!el) { toast('Chưa có phiếu để tải', true); return; }
+  toast('⏳ Đang tạo ảnh...');
+  try {
+    const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: '#fff' });
+    const a = document.createElement('a');
+    const name = document.getElementById('f-student').value.trim() || 'phieu';
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'phieu-hoc-phi-' + name.replace(/\s+/g,'-') + '.png';
+    a.click();
+    toast('✅ Đã tải ảnh PNG');
+  } catch(e) { toast('Lỗi tạo ảnh: ' + e.message, true); }
+}
+
+async function downloadFromModal() {
+  const el = document.getElementById('modal-view-body').querySelector('.phieu');
+  if (!el) return;
+  toast('⏳ Đang tạo ảnh...');
+  const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: '#fff' });
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'phieu-hoc-phi-' + (currentViewId||Date.now()) + '.png';
+  a.click();
+  toast('✅ Đã tải ảnh PNG');
+}
+
+// ═══════════════════════════════════════════════
+//  SETTINGS – COMMENTS
+// ═══════════════════════════════════════════════
+function renderCommentsTable() {
+  document.getElementById('comments-tbl').innerHTML = comments.map((c,i) => `
+    <tr>
+      <td>${esc(c.text)}</td>
+      <td><span class="badge badge-t">${esc(c.cat)}</span></td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-o btn-sm" onclick='openEditComment(${i})'>✏️</button>
+        <button class="btn btn-d btn-sm" onclick="deleteComment(${i})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+function addComment() {
+  const text = document.getElementById('nc-text').value.trim();
+  const cat  = document.getElementById('nc-cat').value;
+  if (!text) { toast('Nhập nội dung nhận xét', true); return; }
+  comments.push({ id: 'rt-'+Date.now(), text, cat });
+  syncRuntimeComments();
+  buildPresetChips();
+  renderCommentsTable();
+  document.getElementById('nc-text').value = '';
+  toast('✅ Đã thêm nhận xét');
+}
+function openEditComment(i) {
+  document.getElementById('ec-idx').value = i;
+  document.getElementById('ec-text').value = comments[i].text;
+  document.getElementById('ec-cat').value  = comments[i].cat;
+  openModal('modal-cmt');
+}
+function saveEditComment() {
+  const i = parseInt(document.getElementById('ec-idx').value);
+  comments[i].text = document.getElementById('ec-text').value.trim();
+  comments[i].cat  = document.getElementById('ec-cat').value;
+  syncRuntimeComments();
+  buildPresetChips();
+  renderCommentsTable();
+  closeModal('modal-cmt');
+  toast('✅ Đã cập nhật');
+}
+function deleteComment(i) {
+  if (!confirm('Xóa nhận xét này?')) return;
+  comments.splice(i,1);
+  syncRuntimeComments();
+  buildPresetChips();
+  renderCommentsTable();
+  toast('🗑️ Đã xóa');
+}
+function syncRuntimeComments() {
+  // Only save runtime (non-config) ones to sessionStorage
+  const rt = comments.filter(c => !String(c.id).startsWith('cfg-'));
+  sessionStorage.setItem('runtime_comments', JSON.stringify(rt));
+}
+
+// ═══════════════════════════════════════════════
+//  SETTINGS – PAYMENTS
+// ═══════════════════════════════════════════════
+function renderPaymentsTable() {
+  document.getElementById('payments-tbl').innerHTML = payments.map((p,i) => `
+    <tr>
+      <td><strong>${esc(p.label)}</strong></td>
+      <td>${esc(p.bankName||'—')}</td>
+      <td style="font-family:monospace;font-size:.82rem">${esc(p.accountNo||'—')}</td>
+      <td>${p.qrImage ? '✅' : '—'}</td>
+      <td>${p.isDefault ? '<span class="badge badge-g">⭐ Mặc định</span>' : ''}</td>
+      <td style="display:flex;gap:5px">
+        <button class="btn btn-o btn-sm" onclick="editPayment(${i})">✏️</button>
+        <button class="btn btn-d btn-sm" onclick="deletePayment(${i})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+function openPayModal(editIdx) {
+  pmQrData = null;
+  document.getElementById('pay-modal-title').textContent = editIdx !== undefined ? '✏️ Sửa tài khoản' : '➕ Thêm tài khoản thanh toán';
+  document.getElementById('pay-edit-idx').value = editIdx !== undefined ? editIdx : '';
+  document.getElementById('pm-label').value = '';
+  document.getElementById('pm-bank').value  = '';
+  document.getElementById('pm-acc').value   = '';
+  document.getElementById('pm-name').value  = '';
+  document.getElementById('pm-default').checked = false;
+  clearPmQr();
+
+  if (editIdx !== undefined) {
+    const p = payments[editIdx];
+    document.getElementById('pm-label').value = p.label;
+    document.getElementById('pm-bank').value  = p.bankName || '';
+    document.getElementById('pm-acc').value   = p.accountNo || '';
+    document.getElementById('pm-name').value  = p.accountName || '';
+    document.getElementById('pm-default').checked = !!p.isDefault;
+    if (p.qrImage) { pmQrData = p.qrImage; showPmQrPrev(p.qrImage); }
+  }
+  openModal('modal-pay');
+}
+function editPayment(i) { openPayModal(i); }
+function savePayment() {
+  const label = document.getElementById('pm-label').value.trim();
+  if (!label) { toast('Nhập nhãn tài khoản', true); return; }
+  const isDefault = document.getElementById('pm-default').checked;
+  if (isDefault) payments.forEach(p => p.isDefault = false);
+  const p = {
+    id: 'rt-'+Date.now(), label,
+    bankName:    document.getElementById('pm-bank').value.trim(),
+    accountNo:   document.getElementById('pm-acc').value.trim(),
+    accountName: document.getElementById('pm-name').value.trim(),
+    qrImage:     pmQrData || '',
+    isDefault,
+  };
+  const editIdx = document.getElementById('pay-edit-idx').value;
+  if (editIdx !== '') payments[parseInt(editIdx)] = {...payments[parseInt(editIdx)], ...p};
+  else payments.push(p);
+  syncRuntimePayments();
+  buildPaymentSelect();
+  renderPaymentsTable();
+  closeModal('modal-pay');
+  toast('✅ Đã lưu tài khoản');
+}
+function deletePayment(i) {
+  if (!confirm('Xóa tài khoản này?')) return;
+  payments.splice(i,1);
+  syncRuntimePayments();
+  buildPaymentSelect();
+  renderPaymentsTable();
+  toast('🗑️ Đã xóa');
+}
+function syncRuntimePayments() {
+  const rt = payments.filter(p => !String(p.id).startsWith('cfg-'));
+  sessionStorage.setItem('runtime_payments', JSON.stringify(rt));
+}
+
+// ═══════════════════════════════════════════════
+//  SETTINGS TABS
+// ═══════════════════════════════════════════════
+function switchStab(btn, tabId) {
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  ['stab-comments','stab-payments'].forEach(id =>
+    document.getElementById(id).style.display = id===tabId ? 'block' : 'none'
+  );
+}
+
+// ═══════════════════════════════════════════════
+//  MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(bg =>
+  bg.addEventListener('click', e => { if (e.target===bg) bg.classList.remove('open'); })
+);
+
+// ═══════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════
+let _toastTimer;
+function toast(msg, isErr=false) {
+  clearTimeout(_toastTimer);
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr ? ' err' : '');
+  _toastTimer = setTimeout(() => t.className = '', 3200);
+}
+
+// ═══════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+function vnd(n) { return Number(n).toLocaleString('vi-VN') + ' ₫'; }
+function fmtMonth(v) {
+  if (!v) return '—';
+  const [y,m] = v.split('-');
+  return 'Tháng ' + parseInt(m) + ' / ' + y;
+}
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s);
+  return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+}
+</script>
+</body>
+</html>
